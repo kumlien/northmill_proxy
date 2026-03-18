@@ -1,0 +1,20 @@
+{
+    auto_https off
+}
+
+http://au-https.svante-for-the.win {
+    # Inkommande från Northmill → Supabase edge function
+    reverse_proxy /functions/v1/webhook-northmill-receipt https://makmzznfikoscxdvzskp.supabase.co {
+        header_up Host makmzznfikoscxdvzskp.supabase.co
+    }
+
+    # Utgående: Supabase → Northmill API via proxyn
+    handle /northmill-api/* {
+        uri strip_prefix /northmill-api
+        reverse_proxy https://api.moreflo.com {
+            header_up Host api.moreflo.com
+            header_up Authorization "{header.Authorization}"
+            header_up Content-Type "{header.Content-Type}"
+        }
+    }
+}
